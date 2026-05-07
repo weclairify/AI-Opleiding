@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 0 — Kennischeck | AI Opleiding</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #7f0545;
+    --red-light: #9e0657;
+    --red-pale: #faf0f5;
+    --blue: #1B4B8A;
+    --blue-light: #2563B0;
+    --blue-pale: #EBF3FC;
+    --blue-mid: #3B82C4;
+    --green: #15803D;
+    --green-pale: #F0FBF4;
+    --amber: #92400E;
+    --amber-pale: #FFFBEB;
+    --gray-100: #F7F6F3;
+    --gray-200: #EDEBE5;
+    --gray-400: #9B9589;
+    --gray-700: #3D3830;
+    --gray-900: #1A1612;
+    --white: #FFFFFF;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'Inconsolata', monospace;
+    background: var(--gray-100);
+    color: var(--gray-900);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .header {
+    background: var(--red);
+    color: white;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+
+
+  .header-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-family: 'Inconsolata', monospace;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 600;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    color: rgba(255,255,255,0.8);
+    font-size: 15px;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .progress-bar-wrap {
+    background: var(--gray-200);
+    border-radius: 4px;
+    height: 5px;
+    margin: 2rem auto 0;
+    max-width: 480px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--blue-mid);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 0.75rem;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .main {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .question-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.75rem;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--gray-900);
+    margin-bottom: 1.5rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--gray-700);
+    background: var(--white);
+    text-align: left;
+    width: 100%;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--blue-mid);
+    background: var(--blue-pale);
+    color: var(--blue);
+  }
+
+  .option.selected {
+    border-color: var(--blue-mid);
+    background: var(--blue-pale);
+    color: var(--blue);
+  }
+
+  .option.correct {
+    border-color: var(--green);
+    background: var(--green-pale);
+    color: var(--green);
+    pointer-events: none;
+  }
+
+  .option.wrong {
+    border-color: #DC2626;
+    background: #FEF2F2;
+    color: #B91C1C;
+    pointer-events: none;
+  }
+
+  .option.neutral {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 0px;
+  }
+
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.correct {
+    background: var(--green-pale);
+    border-left: 3px solid var(--green);
+    color: #166534;
+    display: block;
+  }
+
+  .feedback.wrong {
+    background: #FEF2F2;
+    border-left: 3px solid #DC2626;
+    color: #7F1D1D;
+    display: block;
+  }
+
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'Inconsolata', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--red);
+    color: white;
+  }
+
+  .btn-primary:hover { background: var(--red-light); }
+
+  .btn-primary:disabled {
+    background: var(--gray-200);
+    color: var(--gray-400);
+    cursor: default;
+    transform: none;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--gray-400);
+    border: 1.5px solid var(--gray-200);
+    padding: 12px 20px;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--gray-400);
+    color: var(--gray-700);
+  }
+
+  .q-score-pill {
+    font-size: 13px;
+    color: var(--gray-400);
+  }
+
+  /* Results screen */
+  .result-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-ring {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring .ring-bg { fill: none; stroke: var(--gray-200); stroke-width: 8; }
+  .score-ring .ring-fill { fill: none; stroke: var(--red); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+
+  .score-number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Inconsolata', monospace;
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    line-height: 1;
+  }
+
+  .result-title {
+    font-family: 'Inconsolata', monospace;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+  }
+
+  .result-sub {
+    font-size: 15px;
+    color: var(--gray-400);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .stat-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-pill {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .stat-pill.good { background: var(--green-pale); color: var(--green); }
+  .stat-pill.bad { background: #FEF2F2; color: #B91C1C; }
+  .stat-pill.neutral { background: var(--blue-pale); color: var(--blue); }
+
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+
+  .review-item {
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .review-icon {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .review-icon.ok { background: var(--green-pale); color: var(--green); }
+  .review-icon.nok { background: #FEF2F2; color: #B91C1C; }
+
+  .review-q { font-size: 14px; font-weight: 500; margin-bottom: 4px; color: var(--gray-900); }
+  .review-a { font-size: 13px; color: var(--gray-400); }
+  .review-a strong { color: var(--green); }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 1rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    .main { padding: 2rem 1rem 3rem; }
+    .question-card { padding: 1.5rem; }
+    .q-text { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">AI Opleiding 2026</div>
+  <h1>Module 0 — Kennischeck</h1>
+  <p>Test je basiskennis voordat de fysieke dag begint. Je mag de quiz herhalen — leren is het doel.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="quiz-meta">
+    <span id="progressLabel">Vraag 1 van 15</span>
+    <span id="scoreLabel">Score: 0</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Intro screen -->
+  <div class="screen active" id="screen-intro">
+    <div class="question-card" style="text-align:center; padding: 2.5rem 2rem;">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">🧠</div>
+      <div style="font-family: 'Inconsolata', monospace; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.75rem;">Klaar om te beginnen?</div>
+      <p style="font-size: 15px; color: var(--gray-400); line-height: 1.6; margin-bottom: 1.5rem; max-width: 420px; margin-left: auto; margin-right: auto;">
+        15 vragen over de basis van AI. Geen beoordeling — alleen inzicht in wat je al weet en wat er nog te leren is. Duurt ca. 8 minuten.
+      </p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <div style="padding: 10px 18px; background: var(--red-pale); border-radius: 20px; font-size: 14px; color: var(--red); font-weight: 500;">15 vragen</div>
+        <div style="padding: 10px 18px; background: var(--blue-pale); border-radius: 20px; font-size: 14px; color: var(--blue); font-weight: 500;">Direct feedback</div>
+        <div style="padding: 10px 18px; background: var(--green-pale); border-radius: 20px; font-size: 14px; color: var(--green); font-weight: 500;">Herhaalbaar</div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">Start de kennischeck →</button>
+    </div>
+  </div>
+
+  <!-- Question screen -->
+  <div class="screen" id="screen-quiz">
+    <div class="question-card" id="qCard">
+      <div class="q-number" id="qNumber">Vraag 1 van 15</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="feedback" id="feedbackBox"></div>
+    </div>
+    <div class="nav-row">
+      <span class="q-score-pill" id="livePill">0 / 0 goed</span>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Volgende vraag →</button>
+    </div>
+  </div>
+
+  <!-- Results screen -->
+  <div class="screen" id="screen-results">
+    <div class="result-card">
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="score-number" id="finalScore">0%</div>
+      </div>
+      <div class="result-title" id="resultTitle">Goed gedaan!</div>
+      <p class="result-sub" id="resultSub"></p>
+      <div class="stat-row" id="statRow"></div>
+      <button class="btn btn-primary" onclick="restartQuiz()" style="margin-right: 10px;">Opnieuw proberen</button>
+      <button class="btn btn-ghost" onclick="showReview()">Bekijk antwoorden</button>
+    </div>
+
+    <div id="reviewSection" style="display:none;">
+      <div class="section-label">Jouw antwoorden</div>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Wat is de meest accurate beschrijving van wat AI eigenlijk is?",
+    opts: [
+      "Een robot met menselijk bewustzijn die zelfstandig beslissingen neemt",
+      "Een verzamelnaam voor software die patronen herkent in data en op basis daarvan voorspellingen doet of tekst genereert",
+      "Een digitale kopie van het menselijk brein die opgeslagen is op een server",
+      "Software die alleen werkt als er een mens meekijkt en de output goedkeurt"
+    ],
+    correct: 1,
+    feedback: "AI is geen robot en geen brein in een computer. Het is software die patronen herkent in grote hoeveelheden data. Wat mensen vandaag 'AI' noemen is bijna altijd een taalmodel — een systeem dat voorspelt wat de meest logische volgende zin is."
+  },
+  {
+    q: "Wat is het verschil tussen AI, Machine Learning en een LLM?",
+    opts: [
+      "Het zijn drie namen voor hetzelfde systeem — de term hangt af van de fabrikant",
+      "AI is de brede term, Machine Learning is een methode binnen AI, en een LLM is een specifiek type ML-systeem getraind op tekst",
+      "Machine Learning is ouder dan AI; een LLM is de modernste versie van Machine Learning",
+      "AI en Machine Learning zijn synoniemen; een LLM is een aparte categorie zonder overlap"
+    ],
+    correct: 1,
+    feedback: "AI is de overkoepelende term. Machine Learning is een methode binnen AI waarbij een systeem leert van data. Een Large Language Model is een specifiek type ML-systeem, getraind op enorme hoeveelheden tekst — zoals ChatGPT, Claude en Gemini."
+  },
+  {
+    q: "Je telefoon vult automatisch woorden aan terwijl je typt. Welke term past hier het beste bij?",
+    opts: [
+      "Agentic AI — de telefoon handelt autonoom namens jou",
+      "Machine Learning — het systeem heeft geleerd van data zonder expliciet geprogrammeerde regels",
+      "Een Large Language Model — je telefoon gebruikt dezelfde technologie als ChatGPT",
+      "Traditionele software — automatisch aanvullen bestaat al tientallen jaren en is geen AI"
+    ],
+    correct: 1,
+    feedback: "Automatische aanvulling op je telefoon, Gmail dat een zin afmaakt, Netflix dat iets aanbeveelt — dit zijn allemaal voorbeelden van Machine Learning. Je gebruikt AI al langer dan je denkt, alleen heette het niet zo."
+  },
+  {
+    q: "Wat is het verschil tussen een LLM zoals Claude en een beeldmodel zoals Midjourney?",
+    opts: [
+      "Er is geen technisch verschil — beide systemen verwerken elke vorm van input",
+      "Een LLM is getraind op tekst en is sterk in taal; een beeldmodel is getraind op afbeeldingen en genereert visuele output",
+      "Midjourney is een LLM met een visuele interface; Claude is een beeldmodel dat ook tekst begrijpt",
+      "LLMs zijn nauwkeuriger dan beeldmodellen omdat tekst makkelijker te verifiëren is dan beelden"
+    ],
+    correct: 1,
+    feedback: "LLMs zoals Claude, ChatGPT en Gemini zijn getraind op tekst en excellent in schrijven, samenvatten, redeneren en vertalen. Beeldmodellen zoals Midjourney, DALL-E en Adobe Firefly zijn getraind op afbeeldingen en genereren visuele output op basis van een tekstomschrijving."
+  },
+  {
+    q: "Waarom hallucineert een LLM — en waarom liegt het daarbij niet bewust?",
+    opts: [
+      "Het model liegt bewust om indruk te maken op de gebruiker",
+      "Het model heeft geen toegang tot de werkelijkheid en genereert wat statistisch het meest plausibel klinkt, ook als dat feitelijk onjuist is",
+      "Hallucinaties ontstaan alleen bij goedkope modellen — duurdere modellen hallucineren niet",
+      "Het model kopieert verkeerde informatie van het internet zonder te controleren of het klopt"
+    ],
+    correct: 1,
+    feedback: "Een LLM genereert tekst door te voorspellen wat de meest waarschijnlijke volgende zin is. Het heeft geen toegang tot de werkelijkheid — alleen tot de patronen in zijn trainingsdata. Als je vraagt naar iets dat niet bestaat, kan het een overtuigend klinkend antwoord verzinnen. Geen opzet, wel gevaarlijk."
+  },
+  {
+    q: "Je krijgt deze AI-output: 'Koningin Beatrix ondertekende de Klimaatwet in 2019.' Wat is hier mis?",
+    opts: [
+      "Niets — dit klopt feitelijk correct",
+      "Alleen het jaar klopt niet; Beatrix ondertekende de wet in 2021",
+      "Beatrix deed in 2013 afstand van de troon en kon in 2019 geen wet ondertekenen — dit is een klassieke hallucinatie",
+      "De Klimaatwet bestaat niet; dit is volledig verzonnen"
+    ],
+    correct: 2,
+    feedback: "Dit is een schoolvoorbeeld van een hallucinatie: elk onderdeel klinkt geloofwaardig, maar de combinatie klopt niet. Beatrix deed in 2013 afstand van de troon. Ze kon in 2019 geen wet ondertekenen. Het model heeft plausibele elementen gecombineerd tot iets dat feitelijk onjuist is."
+  },
+  {
+    q: "Wat is de praktische conclusie van het feit dat AI-modellen kunnen hallucineren?",
+    opts: [
+      "Je kunt AI niet gebruiken voor zakelijke teksten — het risico is te groot",
+      "Gebruik AI alleen voor creatieve taken, nooit voor feitelijke informatie",
+      "Verifieer altijd feitelijke claims — gebruik AI niet als primaire bron voor cijfers, namen of data die je niet zelf kunt controleren",
+      "Schakel altijd de internetverbinding in zodat het model actuele feiten kan opzoeken"
+    ],
+    correct: 2,
+    feedback: "De conclusie is niet dat je AI moet vermijden, maar dat je kritisch blijft. Verifieer feitelijke claims via een betrouwbare bron. Gebruik AI voor structuur, toon en formulering — niet als eindverantwoordelijke voor feiten."
+  },
+  {
+    q: "Hoe ontstaat bias in een AI-model?",
+    opts: [
+      "Ontwikkelaars programmeren bewust vooroordelen in om het model commercieel aantrekkelijker te maken",
+      "Bias ontstaat alleen bij goedkope open-source modellen, niet bij grote commerciële systemen",
+      "Het model is getraind op menselijke tekst, en menselijke tekst bevat menselijke vooroordelen over gender, afkomst, leeftijd en cultuur",
+      "Bias is een technische term voor variatie in output — het heeft niets met inhoudelijke vooroordelen te maken"
+    ],
+    correct: 2,
+    feedback: "Een model leert van de tekst waarop het getraind is. Als die tekst voornamelijk één perspectief weerspiegelt — bijvoorbeeld voornamelijk Engelstalig, mannelijk of westers — dan zit dat patroon in de output. Bias is geen programmeerfoute, maar een afspiegeling van de trainingsdata."
+  },
+  {
+    q: "Je vraagt een AI om 'een succesvolle ondernemer te beschrijven' en het model beschrijft standaard een man. Wat is hier aan de hand?",
+    opts: [
+      "Het model heeft een fout gemaakt die je kunt herstellen door de vraag anders te formuleren",
+      "Dit is bias: het model spiegelt een patroon uit de trainingsdata terug, waarbij 'succesvolle ondernemer' vaker gekoppeld was aan een mannelijk beeld",
+      "Dit is opzettelijk — het model is zo ingesteld door de ontwikkelaars",
+      "Dit heeft niets met bias te maken — het model geeft gewoon de meest voorkomende statistische uitkomst"
+    ],
+    correct: 1,
+    feedback: "Dit is bias in actie. Het model is niet zo geprogrammeerd — maar dit patroon komt vaker voor in de trainingsdata. De praktische vraag is altijd: wiens perspectief ontbreekt hier? Wat neemt dit model als vanzelfsprekend aan?"
+  },
+  {
+    q: "Wat zijn persoonsgegevens in de context van de AVG?",
+    opts: [
+      "Alleen naam, adres en BSN — losse gegevens zoals postcode tellen niet mee",
+      "Alle gegevens die direct of indirect herleidbaar zijn naar een identificeerbaar persoon",
+      "Alleen medische en financiële gegevens vallen onder de AVG — zakelijke e-mails niet",
+      "Persoonsgegevens zijn uitsluitend gegevens die je zelf als persoonlijk beschouwt"
+    ],
+    correct: 1,
+    feedback: "Persoonsgegevens zijn gegevens waarmee je een persoon direct of indirect kunt identificeren. Naam en e-mailadres zijn duidelijk, maar ook een combinatie van postcode, geboortedatum en geslacht kan al voldoende zijn. Bij twijfel: behandel het als persoonsgegeven."
+  },
+  {
+    q: "Een collega wil een klantgesprek samenvatten via een gratis ChatGPT-account. Wat is het probleem?",
+    opts: [
+      "Geen probleem — ChatGPT verwijdert alle data na het gesprek automatisch",
+      "Het probleem is alleen dat ChatGPT minder goed is in samenvatten dan andere tools",
+      "Door klantdata in een extern model in te voeren, verwerk je persoonsgegevens buiten de organisatie — dat is in strijd met de AVG tenzij er een verwerkersovereenkomst is",
+      "Het is alleen een probleem als de klant er bezwaar tegen heeft gemaakt"
+    ],
+    correct: 2,
+    feedback: "Zodra je klantdata, medische informatie, personeelsdossiers of financiële gegevens van herkenbare personen invoert in een externe tool zonder verwerkersovereenkomst, verwerk je persoonsgegevens buiten je organisatie. Dat mag niet zomaar onder de AVG."
+  },
+  {
+    q: "Wat is de juiste manier om een klantgesprek wél veilig te laten samenvatten door een externe AI-tool?",
+    opts: [
+      "Het gesprek opslaan als PDF voordat je het invoert — dat maakt het anoniem",
+      "Alleen de datum en het onderwerp invoeren, zonder de inhoud",
+      "Eerst alle namen, bedrijfsnamen, locaties en herkenbare details vervangen door fictieve equivalenten, daarna pas invoeren",
+      "Toestemming vragen aan de klant via e-mail voordat je de tool gebruikt"
+    ],
+    correct: 2,
+    feedback: "Geanonimiseerde of gefictionaliseerde data mag wel. Vervang alle namen, bedrijfsnamen, locaties en herkenbare details door placeholders zoals [KLANT] of [BEDRIJF] voordat je iets invoert in een externe tool. Dan verwerk je geen persoonsgegevens meer."
+  },
+  {
+    q: "Wat is het ethische verschil tussen een interne AI-samenvatting en een AI-gegenereerd persbericht dat klinkt als een menselijke ooggetuige?",
+    opts: [
+      "Er is geen ethisch verschil — in beide gevallen is de inhoud door AI gemaakt",
+      "Het persbericht is problematisch als de ontvanger niet weet dat het door AI is geschreven en daardoor een verkeerde indruk krijgt van de bron",
+      "Persberichten zijn altijd misleidend; interne samenvattingen nooit",
+      "Het ethische verschil zit alleen in de kwaliteit van de output, niet in de context"
+    ],
+    correct: 1,
+    feedback: "Transparantie hangt af van context. Een interne samenvatting hoeft niet gelabeld te worden. Maar een persbericht dat klinkt als een menselijke ooggetuige terwijl het door AI is geschreven, is misleidend — de ontvanger krijgt een verkeerde indruk van de bron en de intentie."
+  },
+  {
+    q: "Een manager gebruikt een AI-gegenereerde risico-inschatting om een sollicitant af te wijzen. Wie is verantwoordelijk voor die beslissing?",
+    opts: [
+      "Het AI-model — dat heeft immers de inschatting gemaakt",
+      "De ontwikkelaar van het model — die is verantwoordelijk voor de output",
+      "De manager — AI kan ondersteunen bij beslissingen, maar de verantwoordelijkheid blijft altijd bij de mens",
+      "Niemand — AI-beslissingen vallen buiten het juridische aansprakelijkheidskader"
+    ],
+    correct: 2,
+    feedback: "AI neemt geen beslissingen — mensen doen dat. Als jij een AI-gegenereerde risico-inschatting gebruikt in een sollicitatieprocedure, ben jij verantwoordelijk voor die beslissing. Niet het model, niet de ontwikkelaar. De mens blijft eindverantwoordelijke."
+  },
+  {
+    q: "Welke vraag helpt je het meest om bias in AI-output te herkennen?",
+    opts: [
+      "Is deze output langer dan gemiddeld? Langere antwoorden bevatten vaker bias",
+      "Heeft het model een bronvermelding toegevoegd? Zonder bron is er waarschijnlijk bias",
+      "Wiens perspectief ontbreekt hier, en wat neemt dit model als vanzelfsprekend aan?",
+      "Is de output in het Nederlands? Niet-Nederlandstalige output bevat meer bias"
+    ],
+    correct: 2,
+    feedback: "De vraag 'wiens perspectief ontbreekt hier?' is de meest effectieve bias-check. AI-modellen spiegelen de patronen uit hun trainingsdata terug — en die data is nooit volledig neutraal. Door jezelf deze vraag te stellen, houd je de controle."
+  },
+  {
+    q: "Een automatisch gegenereerde afwijzingsbrief is efficiënt voor de organisatie. Wat is de ethische overweging die je moet maken?",
+    opts: [
+      "Geen — als de inhoud klopt, maakt het niet uit hoe de brief is gemaakt",
+      "Alleen of de brief juridisch correct is; de ontvanger heeft geen recht op meer informatie",
+      "Of de brief voldoet aan de huisstijl van de organisatie",
+      "Voor de ontvanger is het een persoonlijk bericht over iets dat ertoe doet — efficiëntie voor de verzender mag niet ten koste gaan van menselijke waardigheid bij de ontvanger"
+    ],
+    correct: 3,
+    feedback: "Denk na over wie de output te zien krijgt en wat het effect is. Een afwijzingsbrief is voor jou een efficiënt sjabloon — voor de ontvanger is het een persoonlijk bericht over iets dat ertoe doet. Die asymmetrie is precies waar ethisch AI-gebruik om draait."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = [];
+let userAnswers = [];
+let shuffled = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildShuffled() {
+  shuffled = questions.map(q => {
+    const correctText = q.opts[q.correct];
+    const indices = q.opts.map((_, i) => i);
+    const shuffledIndices = shuffle(indices);
+    const newOpts = shuffledIndices.map(i => q.opts[i]);
+    const newCorrect = shuffledIndices.indexOf(q.correct);
+    return { ...q, opts: newOpts, correct: newCorrect, correctText };
+  });
+}
+
+function startQuiz() {
+  buildShuffled();
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = shuffled[current];
+  document.getElementById('qNumber').textContent = `Vraag ${current + 1} van ${shuffled.length}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('feedbackBox').className = 'feedback';
+  document.getElementById('feedbackBox').textContent = '';
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('livePill').textContent = `${score} / ${current} goed`;
+
+  const pct = (current / shuffled.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Vraag ${current + 1} van ${shuffled.length}`;
+  document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered.includes(current)) return;
+  answered.push(current);
+  userAnswers[current] = idx;
+
+  const q = shuffled[current];
+  const opts = document.querySelectorAll('.option');
+  const fb = document.getElementById('feedbackBox');
+
+  opts.forEach((btn, i) => {
+    if (i === q.correct) {
+      btn.className = 'option correct';
+    } else if (i === idx && idx !== q.correct) {
+      btn.className = 'option wrong';
+    } else {
+      btn.className = 'option neutral';
+    }
+  });
+
+  if (idx === q.correct) {
+    score++;
+    fb.className = 'feedback correct';
+    fb.innerHTML = '<strong>✓ Correct!</strong> ' + q.feedback;
+  } else {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = '<strong>✗ Niet helemaal.</strong> ' + q.feedback;
+  }
+
+  document.getElementById('nextBtn').textContent = current < shuffled.length - 1 ? 'Volgende vraag →' : 'Bekijk resultaat →';
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('livePill').textContent = `${score} / ${current + 1} goed`;
+  document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= shuffled.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-results').classList.add('active');
+
+  const pct = Math.round((score / shuffled.length) * 100);
+  document.getElementById('finalScore').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = 'Klaar!';
+  document.getElementById('scoreLabel').textContent = `Eindscore: ${score}/${shuffled.length}`;
+
+  const circumference = 314;
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+    if (pct >= 80) document.getElementById('ringFill').style.stroke = '#15803D';
+    else if (pct >= 60) document.getElementById('ringFill').style.stroke = '#92400E';
+    else document.getElementById('ringFill').style.stroke = '#7f0545';
+  }, 100);
+
+  let title, sub;
+  const wrong = shuffled.length - score;
+  if (pct >= 87) {
+    title = 'Uitstekend — je bent er klaar voor.';
+    sub = 'Je hebt een sterke basis. Dag 1 bouwt verder op wat je al weet. Let extra op de verdiepingsonderdelen.';
+  } else if (pct >= 60) {
+    title = 'Goede basis, ruimte om te groeien.';
+    sub = 'Je kent de fundamenten. Bekijk de vragen die je miste — die onderwerpen komen terug op Dag 1.';
+  } else {
+    title = 'Nog wat bij te leren — precies waarvoor je hier bent.';
+    sub = 'Geen zorgen: Dag 1 is ontworpen om exact deze kennis op te bouwen. Bekijk de antwoorden en neem ze mee als voorbereiding.';
+  }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = sub;
+  document.getElementById('statRow').innerHTML = `
+    <span class="stat-pill good">${score} goed</span>
+    <span class="stat-pill bad">${wrong} gemist</span>
+    <span class="stat-pill neutral">${pct}% score</span>
+  `;
+}
+
+function showReview() {
+  const section = document.getElementById('reviewSection');
+  section.style.display = 'block';
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  shuffled.forEach((q, i) => {
+    const ua = userAnswers[i];
+    const correct = ua === q.correct;
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `
+      <div class="review-icon ${correct ? 'ok' : 'nok'}">${correct ? '✓' : '✗'}</div>
+      <div>
+        <div class="review-q">${q.q}</div>
+        <div class="review-a">Jouw antwoord: ${ua !== undefined ? q.opts[ua] : '—'}<br>
+        ${!correct ? `<strong>Correct: ${q.opts[q.correct]}</strong>` : ''}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+  section.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartQuiz() {
+  current = 0; score = 0; answered = []; userAnswers = [];
+  buildShuffled();
+  document.getElementById('reviewSection').style.display = 'none';
+  document.getElementById('screen-results').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('ringFill').style.strokeDashoffset = '314';
+  renderQuestion();
+}
+</script>
+</body>
+</html>
